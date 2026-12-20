@@ -36,7 +36,12 @@ class Game:
         keys = pygame.key.get_pressed()
         left = keys[pygame.K_LEFT] or keys[pygame.K_a]
         right = keys[pygame.K_RIGHT] or keys[pygame.K_d]
-        self.player.update(right - left, self.level.platforms, WIDTH)
+        up = keys[pygame.K_UP] or keys[pygame.K_w]
+        down = keys[pygame.K_DOWN] or keys[pygame.K_s]
+        self.player.update(
+            right - left, self.level.platforms, WIDTH,
+            vertical=down - up, ladders=self.level.ladders,
+        )
 
     def draw(self) -> None:
         """Рисует текущий кадр."""

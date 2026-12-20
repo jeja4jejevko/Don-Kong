@@ -60,3 +60,37 @@ class TestPlayer(unittest.TestCase):
             player.update(0, platforms, 200)
         self.assertEqual(player.rect.bottom, 212)
         self.assertTrue(player.on_ground)
+
+
+class TestClimbing(unittest.TestCase):
+    """Проверки движения между двумя платформами."""
+
+    def setUp(self) -> None:
+        self.platforms = (pygame.Rect(0, 212, 200, 16), pygame.Rect(0, 100, 200, 16))
+        self.ladder = pygame.Rect(86, 100, 28, 112)
+        self.player = Player(96, 212)
+
+    def move(self, vertical: int) -> None:
+        self.player.update(0, self.platforms, 200, vertical, (self.ladder,))
+
+    def test_climb_both_ways(self) -> None:
+        for direction, floor in [(-1, 100), (1, 212)]:
+            for _ in range(45):
+                self.move(direction)
+            self.assertEqual(self.player.rect.midbottom, (100, floor))
+            self.assertTrue(self.player.on_ground)
+            self.assertIsNone(self.player.ladder)
+
+    def test_stop_and_reverse(self) -> None:
+        self.move(-1)
+        position = self.player.rect.midbottom
+        self.assertLess(position[1], 212)
+        self.move(0)
+        self.assertEqual(self.player.rect.midbottom, position)
+        self.move(1)
+        self.assertEqual(self.player.rect.bottom, 212)
+
+    def test_cannot_climb_away_from_ladder(self) -> None:
+        self.player.rect.centerx = 30
+        self.move(-1)
+        self.assertEqual(self.player.rect.midbottom, (30, 212))

@@ -7,6 +7,7 @@ class Player:
     """Робот с оранжевым корпусом и светящимися глазами."""
 
     SPEED = 4
+    CLIMB_SPEED = 3
     JUMP_SPEED = 10
     GRAVITY = 1
 
@@ -16,6 +17,7 @@ class Player:
         self.rect.midbottom = (x, floor_y)
         self.velocity_y = 0
         self.on_ground = True
+        self.ladder: pygame.Rect | None = None
 
     def jump(self) -> None:
         """Начинает прыжок, только если робот стоит на платформе."""
@@ -23,10 +25,45 @@ class Player:
             self.velocity_y = -self.JUMP_SPEED
             self.on_ground = False
 
+    def _climb(self, vertical: int, ladders: tuple[pygame.Rect, ...]) -> bool:
+        """Возвращает True, если в этом кадре робот занят подъёмом или спуском."""
+        if self.ladder is None and vertical and self.on_ground:
+            for ladder in ladders:
+                start = ladder.bottom if vertical < 0 else ladder.top
+                if (self.rect.bottom == start
+                        and ladder.left <= self.rect.centerx < ladder.right):
+                    self.ladder = ladder
+                    self.rect.centerx = ladder.centerx
+                    self.on_ground = False
+                    break
+
+        if self.ladder is None:
+            return False
+
+        self.rect.bottom += vertical * self.CLIMB_SPEED
+        if self.rect.bottom <= self.ladder.top:
+            self.rect.bottom = self.ladder.top
+        elif self.rect.bottom >= self.ladder.bottom:
+            self.rect.bottom = self.ladder.bottom
+        else:
+            return True
+
+        self.ladder = None
+        self.on_ground = True
+        return True
+
     def update(
-        self, direction: int, platforms: tuple[pygame.Rect, ...], width: int
+        self,
+        direction: int,
+        platforms: tuple[pygame.Rect, ...],
+        width: int,
+        vertical: int = 0,
+        ladders: tuple[pygame.Rect, ...] = (),
     ) -> None:
-        """Перемещает робота на один кадр. Направление задаётся от -1 до 1."""
+        """Обновляет положение за кадр. Вверх соответствует -1, вниз 1."""
+        if self._climb(vertical, ladders):
+            return
+
         self.rect.x += direction * self.SPEED
         self.rect.x = max(0, min(self.rect.x, width - self.rect.width))
 
