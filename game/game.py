@@ -3,6 +3,7 @@
 import pygame
 
 from game.level import Level
+from game.player import Player
 
 WIDTH = 800
 HEIGHT = 600
@@ -19,6 +20,7 @@ class Game:
         pygame.display.set_caption("Don Kong")
         self.clock = pygame.time.Clock()
         self.level = Level()
+        self.player = Player(60, self.level.platforms[0].top)
         self.running = True
 
     def handle_events(self) -> None:
@@ -31,6 +33,7 @@ class Game:
         """Рисует текущий кадр."""
         self.screen.fill((20, 20, 30))
         self.level.draw(self.screen)
+        self.player.draw(self.screen)
         pygame.display.flip()
 
     def run(self) -> None:
