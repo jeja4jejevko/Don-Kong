@@ -1,10 +1,12 @@
-"""Отрисовка шляп."""
+"""Движение и отрисовка шляп."""
 
 import pygame
 
 
 class Hat:
     """Шляпа с широкой полосой и полями."""
+
+    SPEED = 2
 
     def __init__(self, x: int, floor_y: int) -> None:
         """Размещает шляпу на платформе.
@@ -15,6 +17,21 @@ class Hat:
         """
         self._rect = pygame.Rect(0, 0, 36, 20)
         self._rect.midbottom = (x, floor_y)
+        self._direction = 1
+
+    def update(self, width: int) -> None:
+        """Сдвигает шляпу и разворачивает её у края окна.
+
+        Args:
+            width: Ширина игрового окна в пикселях.
+        """
+        self._rect.x += self.SPEED * self._direction
+        if self._rect.right >= width:
+            self._rect.right = width
+            self._direction = -1
+        elif self._rect.left <= 0:
+            self._rect.left = 0
+            self._direction = 1
 
     def draw(self, screen: pygame.Surface) -> None:
         """Рисует тулью, ленту и поля шляпы.

@@ -51,6 +51,8 @@ class Game:
             right - left, self.level.platforms, WIDTH,
             vertical=down - up, ladders=self.level.ladders,
         )
+        for hat in self._hats:
+            hat.update(WIDTH)
 
     def draw(self) -> None:
         """Рисует текущий кадр."""

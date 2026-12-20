@@ -37,3 +37,34 @@ class TestFigures(unittest.TestCase):
         self.assertGreater(
             brim.get_bounding_rect().width, crown.get_bounding_rect().width
         )
+
+    def test_hat_moves_right_at_start(self) -> None:
+        """Проверяет движение вправо на прежней высоте."""
+        hat = Hat(90, 100)
+        hat.update(self.screen.get_width())
+        hat.draw(self.screen)
+        self.assertEqual(self.screen.get_bounding_rect().midbottom, (92, 100))
+
+    def test_hat_stops_at_right_wall(self) -> None:
+        """Проверяет, что поля шляпы не выходят за правый край."""
+        hat = Hat(181, 100)
+        hat.update(200)
+        screen = pygame.Surface((220, 150), pygame.SRCALPHA)
+        hat.draw(screen)
+        self.assertEqual(screen.get_bounding_rect().right, 200)
+
+    def test_hat_turns_left_at_right_wall(self) -> None:
+        """Проверяет движение влево после касания правого края."""
+        hat = Hat(180, 100)
+        hat.update(200)
+        hat.update(200)
+        hat.draw(self.screen)
+        self.assertEqual(self.screen.get_bounding_rect().right, 198)
+
+    def test_hat_turns_right_at_left_wall(self) -> None:
+        """Проверяет движение вправо после касания левого края."""
+        hat = Hat(181, 100)
+        for _ in range(84):
+            hat.update(200)
+        hat.draw(self.screen)
+        self.assertEqual(self.screen.get_bounding_rect().left, 2)
