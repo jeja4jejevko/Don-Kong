@@ -13,7 +13,8 @@ class TestMenu(unittest.TestCase):
         with patch.dict("os.environ", SDL_VIDEODRIVER="dummy",
                         SDL_AUDIODRIVER="dummy"):
             self.addCleanup(pygame.quit)
-            self.game = Game()
+            with patch("game.game.Results"):
+                self.game = Game()
 
     def test_start(self) -> None:
         """До нажатия кнопки шляпы стоят на месте."""

@@ -7,6 +7,7 @@ from game.cat import Cat
 from game.hat import Hat
 from game.level import Level
 from game.player import Player
+from game.results import Results
 from game.stats import GameStats
 
 WIDTH = 800
@@ -41,6 +42,7 @@ class Game:
             for i, name in enumerate(DIFFICULTIES)
         }
         self.level = Level()
+        self.results = Results()
         self.running = True
         self.in_menu = True
         self._start = pygame.Rect(WIDTH // 2 - 140, 346, 280, 60)
@@ -94,6 +96,7 @@ class Game:
                 elif key == pygame.K_RETURN or (pos and self._start.collidepoint(pos)):
                     if self.won or self.stats.lives == 0:
                         self._reset_round()
+                    self.results.start(self.player_name, self.difficulty)
                     self.in_menu = False
                 elif key == pygame.K_ESCAPE or (pos and self._exit.collidepoint(pos)):
                     if self.in_menu:
@@ -126,6 +129,8 @@ class Game:
         self.stats.update(self.player.rect, self._hats, self.player.jump_floor)
         if self.stats.lives > 0 and self.player.rect.colliderect(self.cat.rect):
             self.won = True
+        if self.won or self.stats.lives == 0:
+            self.results.finish(self.stats.score, self.stats.lives, self.won)
 
     def _update_hats(self, platforms: tuple[pygame.Rect, ...]) -> None:
         """Перемещает шляпы, убирает дошедшие до выхода и выпускает новые."""
