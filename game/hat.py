@@ -19,6 +19,11 @@ class Hat:
         self._rect.midbottom = (x, floor_y)
         self._direction = 1
 
+    @property
+    def rect(self) -> pygame.Rect:
+        """Возвращает копию границ шляпы для проверки столкновений."""
+        return self._rect.copy()
+
     def update(self, width: int) -> None:
         """Сдвигает шляпу и разворачивает её у края окна.
 

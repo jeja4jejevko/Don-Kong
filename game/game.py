@@ -6,6 +6,7 @@ from game.boss import Boss
 from game.hat import Hat
 from game.level import Level
 from game.player import Player
+from game.stats import GameStats
 
 WIDTH = 800
 HEIGHT = 600
@@ -22,6 +23,7 @@ class Game:
         pygame.display.set_caption("Don Kong")
         self.clock = pygame.time.Clock()
         self.level = Level()
+        self.stats = GameStats()
         platforms = self.level.platforms
         self.player = Player(60, platforms[0].top)
         self._boss = Boss(92, platforms[-1].top)
@@ -37,11 +39,18 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
-            elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            elif (
+                event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE
+                and self.stats.lives > 0 and self.player.on_ground
+            ):
+                self.stats.start_jump(self.player.rect, self._hats)
                 self.player.jump()
 
     def update(self) -> None:
         """Определяет направление по нажатым клавишам и обновляет игрока."""
+        if self.stats.lives == 0:
+            return
+
         keys = pygame.key.get_pressed()
         left = keys[pygame.K_LEFT] or keys[pygame.K_a]
         right = keys[pygame.K_RIGHT] or keys[pygame.K_d]
@@ -53,6 +62,7 @@ class Game:
         )
         for hat in self._hats:
             hat.update(WIDTH)
+        self.stats.update(self.player.rect, self._hats, self.player.jump_floor)
 
     def draw(self) -> None:
         """Рисует текущий кадр."""

@@ -18,10 +18,17 @@ class Player:
         self.velocity_y = 0
         self.on_ground = True
         self.ladder: pygame.Rect | None = None
+        self._jump_floor: int | None = None
+
+    @property
+    def jump_floor(self) -> int | None:
+        """Возвращает высоту платформы, с которой начался прыжок."""
+        return self._jump_floor
 
     def jump(self) -> None:
         """Начинает прыжок, только если робот стоит на платформе."""
         if self.on_ground:
+            self._jump_floor = self.rect.bottom
             self.velocity_y = -self.JUMP_SPEED
             self.on_ground = False
 
@@ -62,6 +69,7 @@ class Player:
     ) -> None:
         """Обновляет положение за кадр. Вверх соответствует -1, вниз 1."""
         if self._climb(vertical, ladders):
+            self._jump_floor = None
             return
 
         self.rect.x += direction * self.SPEED
@@ -80,6 +88,7 @@ class Player:
                 self.rect.bottom = platform.top
                 self.velocity_y = 0
                 self.on_ground = True
+                self._jump_floor = None
 
     def draw(self, screen: pygame.Surface) -> None:
         """Рисует робота относительно левого верхнего угла его прямоугольника."""
