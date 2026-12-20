@@ -52,19 +52,34 @@ class TestVictory(unittest.TestCase):
         self.assertEqual(game.stats.lives, 0)
         self.assertFalse(game.won)
 
-    def test_victory_draws_result(self) -> None:
-        """Проверяет переключение на итоговый экран по флагу победы."""
-        self.game.won = True
-        with patch.object(self.game, "_draw_result") as draw_result:
-            self.game.draw()
-        draw_result.assert_called_once_with()
+    def test_result_draws_title_and_score(self) -> None:
+        """Проверяет заголовок и итоговый счёт для обоих исходов."""
+        game = self.game
+        game.stats._score = 100
+        score = game._score_font.render("Очки: 100", True, (235, 235, 245))
+        for won, lives, title, rgb in (
+            (True, 3, "Победа!", (100, 255, 225)),
+            (False, 0, "Поражение", (255, 135, 110)),
+        ):
+            game.won, game.stats._lives = won, lives
+            game.draw()
+            self._assert_label(game._title_font.render(title, True, rgb), 148)
+            self._assert_label(score, 216)
 
-    def test_defeat_draws_result(self) -> None:
-        """Проверяет переключение на итоговый экран при нуле жизней."""
-        self.game.stats._lives = 0
-        with patch.object(self.game, "_draw_result") as draw_result:
-            self.game.draw()
-        draw_result.assert_called_once_with()
+    def _assert_label(self, label: pygame.Surface, y: int) -> None:
+        rect = label.get_rect(center=(self.game.screen.get_width() // 2, y))
+        x, y = pygame.mask.from_surface(label, 254).outline()[0]
+        self.assertEqual(self.game.screen.get_at((rect.x + x, rect.y + y)),
+                         label.get_at((x, y)))
+
+    def test_game_draws_level_and_current_counters(self) -> None:
+        game = self.game
+        game.stats._lives, game.stats._score = 2, 100
+        game.draw()
+        self.assertEqual(game.screen.get_at((400, 575))[:3], (93, 162, 200))
+        text = "Жизни: 2    Очки: 100"
+        label = game._score_font.render(text, True, (235, 235, 245))
+        self._assert_label(label, 12 + label.get_height() // 2)
 
     def test_cat_drawing(self) -> None:
         """Рисунок кота совпадает с границами цели."""
