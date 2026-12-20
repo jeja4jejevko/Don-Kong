@@ -3,6 +3,7 @@
 import pygame
 
 from game.boss import Boss
+from game.cat import Cat
 from game.hat import Hat
 from game.level import Level
 from game.player import Player
@@ -27,6 +28,8 @@ class Game:
         platforms = self.level.platforms
         self.player = Player(60, platforms[0].top)
         self._boss = Boss(92, platforms[-1].top)
+        self.cat = Cat(platforms[-1].right - 60, platforms[-1].top)
+        self.won = False
         self._spawn_frames = 0
         self._hats = (
             Hat(310, platforms[-1].top),
@@ -42,14 +45,15 @@ class Game:
                 self.running = False
             elif (
                 event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE
-                and self.stats.lives > 0 and self.player.on_ground
+                and not self.won and self.stats.lives > 0
+                and self.player.on_ground
             ):
                 self.stats.start_jump(self.player.rect, self._hats)
                 self.player.jump()
 
     def update(self) -> None:
         """Определяет направление по нажатым клавишам и обновляет игрока."""
-        if self.stats.lives == 0:
+        if self.won or self.stats.lives == 0:
             return
 
         keys = pygame.key.get_pressed()
@@ -64,6 +68,8 @@ class Game:
         )
         self._update_hats(platforms)
         self.stats.update(self.player.rect, self._hats, self.player.jump_floor)
+        if self.stats.lives > 0 and self.player.rect.colliderect(self.cat.rect):
+            self.won = True
 
     def _update_hats(self, platforms: tuple[pygame.Rect, ...]) -> None:
         """Перемещает шляпы, убирает дошедшие до выхода и выпускает новые."""
@@ -84,6 +90,7 @@ class Game:
         self.screen.fill((20, 20, 30))
         self.level.draw(self.screen)
         self._boss.draw(self.screen)
+        self.cat.draw(self.screen)
         for hat in self._hats:
             hat.draw(self.screen)
         self.player.draw(self.screen)
