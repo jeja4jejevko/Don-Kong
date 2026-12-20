@@ -15,6 +15,7 @@ class TestVictory(unittest.TestCase):
                         SDL_AUDIODRIVER="dummy"):
             self.addCleanup(pygame.quit)
             self.game = Game()
+            self.game.in_menu = False
 
     def test_cat_on_top_platform(self) -> None:
         game = self.game

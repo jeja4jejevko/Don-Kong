@@ -39,12 +39,24 @@ class Game:
             Hat(350, platforms[-3].top),
         )
         self.running = True
+        self.in_menu = True
+        self._start = pygame.Rect(WIDTH // 2 - 140, 276, 280, 60)
+        self._exit = self._start.move(0, 76)
 
     def handle_events(self) -> None:
         """Обрабатывает события окна."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
+            elif self.in_menu:
+                pos = None
+                if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                    pos = event.pos
+                key = event.key if event.type == pygame.KEYDOWN else None
+                if key == pygame.K_RETURN or (pos and self._start.collidepoint(pos)):
+                    self.in_menu = False
+                elif key == pygame.K_ESCAPE or (pos and self._exit.collidepoint(pos)):
+                    self.running = False
             elif (
                 event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE
                 and not self.won and self.stats.lives > 0
@@ -55,7 +67,7 @@ class Game:
 
     def update(self) -> None:
         """Определяет направление по нажатым клавишам и обновляет игрока."""
-        if self.won or self.stats.lives == 0:
+        if self.in_menu or self.won or self.stats.lives == 0:
             return
 
         keys = pygame.key.get_pressed()
@@ -90,6 +102,10 @@ class Game:
     def draw(self) -> None:
         """Рисует текущий кадр."""
         self.screen.fill((20, 20, 30))
+        if self.in_menu:
+            self._draw_menu()
+            pygame.display.flip()
+            return
         if self.won or self.stats.lives == 0:
             self._draw_result()
             pygame.display.flip()
@@ -107,6 +123,19 @@ class Game:
         )
         self.screen.blit(counters, counters.get_rect(midtop=(WIDTH // 2, 12)))
         pygame.display.flip()
+
+    def _draw_menu(self) -> None:
+        """Рисует название и кнопки главного меню."""
+        mint = (100, 255, 225)
+        title = self._title_font.render("DON KONG", True, mint)
+        self.screen.blit(title, title.get_rect(center=(WIDTH // 2, 185)))
+        for rect, label in ((self._start, "Начать игру"), (self._exit, "Выход")):
+            color = mint if rect == self._start else (235, 235, 245)
+            if rect.collidepoint(pygame.mouse.get_pos()):
+                color = (255, 180, 95)
+            pygame.draw.rect(self.screen, color, rect, border_radius=8)
+            text = self._score_font.render(label, True, (20, 20, 30))
+            self.screen.blit(text, text.get_rect(center=rect.center))
 
     def _draw_result(self) -> None:
         """Рисует итог игры и набранные очки."""
