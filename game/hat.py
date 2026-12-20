@@ -1,0 +1,31 @@
+"""Отрисовка шляп."""
+
+import pygame
+
+
+class Hat:
+    """Шляпа с широкой полосой и полями."""
+
+    def __init__(self, x: int, floor_y: int) -> None:
+        """Размещает шляпу на платформе.
+
+        Args:
+            x: Горизонтальная координата центра шляпы.
+            floor_y: Верхняя граница платформы.
+        """
+        self._rect = pygame.Rect(0, 0, 36, 20)
+        self._rect.midbottom = (x, floor_y)
+
+    def draw(self, screen: pygame.Surface) -> None:
+        """Рисует тулью, ленту и поля шляпы.
+
+        Args:
+            screen: Поверхность игрового окна.
+        """
+        x, y = self._rect.topleft
+        felt = (204, 76, 80)
+        ribbon = (255, 215, 83)
+
+        pygame.draw.rect(screen, felt, (x + 8, y, 20, 15), 0, 4)
+        pygame.draw.rect(screen, ribbon, (x + 8, y + 10, 20, 5))
+        pygame.draw.rect(screen, felt, (x, y + 15, 36, 5), 0, 2)

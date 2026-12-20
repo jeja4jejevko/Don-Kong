@@ -2,6 +2,8 @@
 
 import pygame
 
+from game.boss import Boss
+from game.hat import Hat
 from game.level import Level
 from game.player import Player
 
@@ -20,7 +22,14 @@ class Game:
         pygame.display.set_caption("Don Kong")
         self.clock = pygame.time.Clock()
         self.level = Level()
-        self.player = Player(60, self.level.platforms[0].top)
+        platforms = self.level.platforms
+        self.player = Player(60, platforms[0].top)
+        self._boss = Boss(92, platforms[-1].top)
+        self._hats = (
+            Hat(310, platforms[-1].top),
+            Hat(470, platforms[-2].top),
+            Hat(350, platforms[-3].top),
+        )
         self.running = True
 
     def handle_events(self) -> None:
@@ -47,6 +56,9 @@ class Game:
         """Рисует текущий кадр."""
         self.screen.fill((20, 20, 30))
         self.level.draw(self.screen)
+        self._boss.draw(self.screen)
+        for hat in self._hats:
+            hat.draw(self.screen)
         self.player.draw(self.screen)
         pygame.display.flip()
 
