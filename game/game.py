@@ -12,6 +12,7 @@ from game.stats import GameStats
 WIDTH = 800
 HEIGHT = 600
 FPS = 60
+MAX_NAME_LENGTH = 16
 
 # Название, скорость шляп в пикселях за кадр и интервал в секундах.
 DIFFICULTIES = {
@@ -24,7 +25,7 @@ DIFFICULTIES = {
 class Game:
     """Управляет окном, событиями и отрисовкой уровня."""
 
-    def __init__(self) -> None:
+    def __init__(self, player: str = "", difficulty: str = "normal") -> None:
         """Создаёт окно, таймер и уровень."""
         pygame.init()
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
@@ -32,9 +33,9 @@ class Game:
         self.clock = pygame.time.Clock()
         self._title_font = pygame.font.SysFont("arial,dejavusans", 56)
         self._score_font = pygame.font.SysFont("arial,dejavusans", 32)
-        self._name = ""
+        self._name = player
         self._name_box = pygame.Rect(WIDTH // 2 - 246, 145, 492, 54)
-        self.difficulty = "normal"
+        self.difficulty = difficulty
         self._options = {
             name: pygame.Rect(WIDTH // 2 - 246 + i * 168, 271, 156, 48)
             for i, name in enumerate(DIFFICULTIES)
@@ -73,7 +74,7 @@ class Game:
                 self.running = False
             elif self.in_menu and event.type == pygame.TEXTINPUT:
                 text = "".join(c for c in event.text if c.isprintable())
-                self._name = (self._name + text).lstrip()[:16]
+                self._name = (self._name + text).lstrip()[:MAX_NAME_LENGTH]
             elif self.in_menu or self.won or self.stats.lives == 0:
                 pos = None
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
