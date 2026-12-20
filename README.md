@@ -89,10 +89,17 @@ python -m unittest -v
 
 ## Сборка документации
 
-Для сборки используйте Python 3.12. Выполните команды из корня проекта.
+В корне проекта проверьте версию Python командой `python --version`.
+Выберите одну из проверенных команд установки для своей версии.
+
+| Версия Python | Установка зависимостей |
+| --- | --- |
+| 3.11 | `python -m pip install -r requirements.txt Sphinx==9.0.4` |
+| 3.12 | `python -m pip install -r requirements.txt Sphinx==9.1.0` |
+
+Для обеих версий команда сборки одинакова.
 
 ```bash
-python -m pip install -r requirements.txt Sphinx==9.1.0
 python -m sphinx -W -b html docs docs/_build/html
 ```
 
