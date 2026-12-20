@@ -68,3 +68,14 @@ class TestFigures(unittest.TestCase):
             hat.update(200)
         hat.draw(self.screen)
         self.assertEqual(self.screen.get_bounding_rect().left, 2)
+
+    def test_hat_falls_and_continues_on_lower_floor(self) -> None:
+        """Проверяет падение после потери опоры и движение внизу."""
+        platforms = (pygame.Rect(0, 100, 200, 8),
+                     pygame.Rect(0, 80, 120, 8))
+        hat = Hat(118, 80)
+        hat.update(200, platforms)
+        self.assertEqual(hat.rect.midbottom, (120, 84))
+        for _ in range(5):
+            hat.update(200, platforms)
+        self.assertEqual(hat.rect.midbottom, (130, 100))

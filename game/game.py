@@ -56,12 +56,13 @@ class Game:
         right = keys[pygame.K_RIGHT] or keys[pygame.K_d]
         up = keys[pygame.K_UP] or keys[pygame.K_w]
         down = keys[pygame.K_DOWN] or keys[pygame.K_s]
+        platforms = self.level.platforms
         self.player.update(
-            right - left, self.level.platforms, WIDTH,
+            right - left, platforms, WIDTH,
             vertical=down - up, ladders=self.level.ladders,
         )
         for hat in self._hats:
-            hat.update(WIDTH)
+            hat.update(WIDTH, platforms)
         self.stats.update(self.player.rect, self._hats, self.player.jump_floor)
 
     def draw(self) -> None:

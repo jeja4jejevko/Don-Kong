@@ -7,6 +7,7 @@ class Hat:
     """Шляпа с широкой полосой и полями."""
 
     SPEED = 2
+    FALL_SPEED = 4
 
     def __init__(self, x: int, floor_y: int) -> None:
         """Размещает шляпу на платформе.
@@ -24,11 +25,14 @@ class Hat:
         """Возвращает копию границ шляпы для проверки столкновений."""
         return self._rect.copy()
 
-    def update(self, width: int) -> None:
-        """Сдвигает шляпу и разворачивает её у края окна.
+    def update(
+        self, width: int, platforms: tuple[pygame.Rect, ...] = (),
+    ) -> None:
+        """Сдвигает шляпу, разворачивает у стены и проверяет опору.
 
         Args:
             width: Ширина игрового окна в пикселях.
+            platforms: Платформы уровня, расположенные снизу вверх.
         """
         self._rect.x += self.SPEED * self._direction
         if self._rect.right >= width:
@@ -37,6 +41,16 @@ class Hat:
         elif self._rect.left <= 0:
             self._rect.left = 0
             self._direction = 1
+
+        if platforms:
+            bottom = self._rect.bottom
+            self._rect.bottom += self.FALL_SPEED
+            for platform in reversed(platforms):
+                if (bottom <= platform.top <= self._rect.bottom
+                        and platform.left <= self._rect.centerx
+                        < platform.right):
+                    self._rect.bottom = platform.top
+                    break
 
     def draw(self, screen: pygame.Surface) -> None:
         """Рисует тулью, ленту и поля шляпы.
