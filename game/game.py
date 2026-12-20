@@ -26,6 +26,14 @@ class Game:
         self._title_font = pygame.font.SysFont("arial,dejavusans", 56)
         self._score_font = pygame.font.SysFont("arial,dejavusans", 32)
         self.level = Level()
+        self.running = True
+        self.in_menu = True
+        self._start = pygame.Rect(WIDTH // 2 - 140, 276, 280, 60)
+        self._exit = self._start.move(0, 76)
+        self._reset_round()
+
+    def _reset_round(self) -> None:
+        """Возвращает персонажей, шляпы и счёт в начальное состояние."""
         self.stats = GameStats()
         platforms = self.level.platforms
         self.player = Player(60, platforms[0].top)
@@ -38,28 +46,28 @@ class Game:
             Hat(470, platforms[-2].top),
             Hat(350, platforms[-3].top),
         )
-        self.running = True
-        self.in_menu = True
-        self._start = pygame.Rect(WIDTH // 2 - 140, 276, 280, 60)
-        self._exit = self._start.move(0, 76)
 
     def handle_events(self) -> None:
         """Обрабатывает события окна."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
-            elif self.in_menu:
+            elif self.in_menu or self.won or self.stats.lives == 0:
                 pos = None
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     pos = event.pos
                 key = event.key if event.type == pygame.KEYDOWN else None
                 if key == pygame.K_RETURN or (pos and self._start.collidepoint(pos)):
+                    if self.won or self.stats.lives == 0:
+                        self._reset_round()
                     self.in_menu = False
                 elif key == pygame.K_ESCAPE or (pos and self._exit.collidepoint(pos)):
-                    self.running = False
+                    if self.in_menu:
+                        self.running = False
+                    else:
+                        self.in_menu = True
             elif (
                 event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE
-                and not self.won and self.stats.lives > 0
                 and self.player.on_ground
             ):
                 self.stats.start_jump(self.player.rect, self._hats)
@@ -129,7 +137,12 @@ class Game:
         mint = (100, 255, 225)
         title = self._title_font.render("DON KONG", True, mint)
         self.screen.blit(title, title.get_rect(center=(WIDTH // 2, 185)))
-        for rect, label in ((self._start, "Начать игру"), (self._exit, "Выход")):
+        self._draw_buttons("Начать игру", "Выход")
+
+    def _draw_buttons(self, first: str, second: str) -> None:
+        """Рисует две кнопки меню или итогового экрана."""
+        mint = (100, 255, 225)
+        for rect, label in ((self._start, first), (self._exit, second)):
             color = mint if rect == self._start else (235, 235, 245)
             if rect.collidepoint(pygame.mouse.get_pos()):
                 color = (255, 180, 95)
@@ -145,8 +158,9 @@ class Game:
         score = self._score_font.render(
             f"Очки: {self.stats.score}", True, (235, 235, 245),
         )
-        self.screen.blit(heading, heading.get_rect(center=(WIDTH // 2, 255)))
-        self.screen.blit(score, score.get_rect(center=(WIDTH // 2, 325)))
+        self.screen.blit(heading, heading.get_rect(center=(WIDTH // 2, 148)))
+        self.screen.blit(score, score.get_rect(center=(WIDTH // 2, 216)))
+        self._draw_buttons("Заново", "В меню")
 
     def run(self) -> None:
         """Запускает игровой цикл до закрытия окна."""
