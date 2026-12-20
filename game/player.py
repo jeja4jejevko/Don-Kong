@@ -6,10 +6,43 @@ import pygame
 class Player:
     """Робот с оранжевым корпусом и светящимися глазами."""
 
+    SPEED = 4
+    JUMP_SPEED = 10
+    GRAVITY = 1
+
     def __init__(self, x: int, floor_y: int) -> None:
         """Ставит робота на платформу с верхней границей floor_y."""
         self.rect = pygame.Rect(0, 0, 28, 40)
         self.rect.midbottom = (x, floor_y)
+        self.velocity_y = 0
+        self.on_ground = True
+
+    def jump(self) -> None:
+        """Начинает прыжок, только если робот стоит на платформе."""
+        if self.on_ground:
+            self.velocity_y = -self.JUMP_SPEED
+            self.on_ground = False
+
+    def update(
+        self, direction: int, platforms: tuple[pygame.Rect, ...], width: int
+    ) -> None:
+        """Перемещает робота на один кадр. Направление задаётся от -1 до 1."""
+        self.rect.x += direction * self.SPEED
+        self.rect.x = max(0, min(self.rect.x, width - self.rect.width))
+
+        previous_bottom = self.rect.bottom
+        self.velocity_y += self.GRAVITY
+        self.rect.y += self.velocity_y
+        self.on_ground = False
+
+        # При падении ищем верхнюю границу, которую пересекли ноги.
+        for platform in platforms:
+            if self.rect.right <= platform.left or self.rect.left >= platform.right:
+                continue
+            if previous_bottom <= platform.top <= self.rect.bottom:
+                self.rect.bottom = platform.top
+                self.velocity_y = 0
+                self.on_ground = True
 
     def draw(self, screen: pygame.Surface) -> None:
         """Рисует робота относительно левого верхнего угла его прямоугольника."""

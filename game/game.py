@@ -28,6 +28,15 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
+            elif event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+                self.player.jump()
+
+    def update(self) -> None:
+        """Определяет направление по нажатым клавишам и обновляет игрока."""
+        keys = pygame.key.get_pressed()
+        left = keys[pygame.K_LEFT] or keys[pygame.K_a]
+        right = keys[pygame.K_RIGHT] or keys[pygame.K_d]
+        self.player.update(right - left, self.level.platforms, WIDTH)
 
     def draw(self) -> None:
         """Рисует текущий кадр."""
@@ -43,6 +52,7 @@ class Game:
                 self.handle_events()
                 if not self.running:
                     break
+                self.update()
                 self.draw()
                 self.clock.tick(FPS)
         finally:
