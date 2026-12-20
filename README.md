@@ -86,3 +86,15 @@ python -m unittest -v
 ```
 
 В конце отчёта появится `OK`, если все тесты прошли.
+
+## Сборка документации
+
+Для сборки используйте Python 3.12. Выполните команды из корня проекта.
+
+```bash
+python -m pip install -r requirements.txt Sphinx==9.1.0
+python -m sphinx -W -b html docs docs/_build/html
+```
+
+Откройте `docs/_build/html/index.html` в браузере. Исходники страниц
+хранятся в `docs/`. Sphinx добавляет описания API из docstring.

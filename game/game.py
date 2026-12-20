@@ -27,7 +27,12 @@ class Game:
     """Управляет окном, событиями и отрисовкой уровня."""
 
     def __init__(self, player: str = "", difficulty: str = "normal") -> None:
-        """Создаёт окно, таймер и уровень."""
+        """Создаёт окно, таймер и уровень.
+
+        Args:
+            player: Начальное имя в главном меню.
+            difficulty: Начальный уровень сложности.
+        """
         pygame.init()
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption("Don Kong")

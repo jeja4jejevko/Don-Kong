@@ -16,7 +16,12 @@ class Results:
         self._index = None
 
     def start(self, player: str, difficulty: str) -> None:
-        """Начинает новую запись при смене имени или сложности."""
+        """Начинает новую запись при смене имени или сложности.
+
+        Args:
+            player: Имя игрока.
+            difficulty: Выбранный уровень сложности.
+        """
         if self._session:
             if (player, difficulty) == (self._session["player"], self._session["difficulty"]):
                 return
@@ -34,7 +39,13 @@ class Results:
         }
 
     def finish(self, score: int, lives: int, won: bool) -> None:
-        """Учитывает завершённую партию и обновляет историю на диске."""
+        """Учитывает завершённую партию и обновляет историю на диске.
+
+        Args:
+            score: Очки за партию.
+            lives: Число оставшихся жизней.
+            won: Признак победы.
+        """
         session = self._session
         session["attempts"] += 1
         session["wins" if won else "losses"] += 1

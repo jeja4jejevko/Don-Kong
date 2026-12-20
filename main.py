@@ -6,7 +6,14 @@ from game.game import DIFFICULTIES, MAX_NAME_LENGTH, Game
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
-    """Читает начальные настройки главного меню."""
+    """Читает начальные настройки главного меню.
+
+    Args:
+        argv: Аргументы запуска. При None берутся из командной строки.
+
+    Returns:
+        Настройки имени игрока и сложности.
+    """
     parser = argparse.ArgumentParser(description="Запуск Don Kong")
     parser.add_argument(
         "--player", default="", type=str.strip,
