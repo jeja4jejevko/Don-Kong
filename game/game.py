@@ -27,6 +27,7 @@ class Game:
         platforms = self.level.platforms
         self.player = Player(60, platforms[0].top)
         self._boss = Boss(92, platforms[-1].top)
+        self._spawn_frames = 0
         self._hats = (
             Hat(310, platforms[-1].top),
             Hat(470, platforms[-2].top),
@@ -61,9 +62,22 @@ class Game:
             right - left, platforms, WIDTH,
             vertical=down - up, ladders=self.level.ladders,
         )
+        self._update_hats(platforms)
+        self.stats.update(self.player.rect, self._hats, self.player.jump_floor)
+
+    def _update_hats(self, platforms: tuple[pygame.Rect, ...]) -> None:
+        """Перемещает шляпы, убирает дошедшие до выхода и выпускает новые."""
+        active = []
         for hat in self._hats:
             hat.update(WIDTH, platforms)
-        self.stats.update(self.player.rect, self._hats, self.player.jump_floor)
+            rect = hat.rect
+            if rect.bottom != platforms[0].top or rect.right < WIDTH:
+                active.append(hat)
+        self._spawn_frames += 1
+        if self._spawn_frames == 3 * FPS:
+            active.append(Hat(146, platforms[-1].top))
+            self._spawn_frames = 0
+        self._hats = tuple(active)
 
     def draw(self) -> None:
         """Рисует текущий кадр."""

@@ -1,10 +1,12 @@
 """Проверки отрисовки босса и шляп."""
 
 import unittest
+from unittest.mock import patch
 
 import pygame
 
 from game.boss import Boss
+from game.game import FPS, Game, WIDTH
 from game.hat import Hat
 
 
@@ -79,3 +81,19 @@ class TestFigures(unittest.TestCase):
         for _ in range(5):
             hat.update(200, platforms)
         self.assertEqual(hat.rect.midbottom, (130, 100))
+
+    def test_hat_lifecycle(self) -> None:
+        """Проверяет исчезновение у выхода и выпуск новой шляпы."""
+        with patch.dict("os.environ", SDL_VIDEODRIVER="dummy",
+                        SDL_AUDIODRIVER="dummy"):
+            self.addCleanup(pygame.quit)
+            game = Game()
+            platforms = game.level.platforms
+            game._hats = (Hat(WIDTH - 19, platforms[0].top),)
+            for _ in range(3 * FPS - 1):
+                game._update_hats(platforms)
+            self.assertEqual(game._hats, ())
+            game._update_hats(platforms)
+            self.assertEqual(
+                game._hats[0].rect.midbottom, (146, platforms[-1].top)
+            )
