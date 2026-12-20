@@ -23,6 +23,8 @@ class Game:
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
         pygame.display.set_caption("Don Kong")
         self.clock = pygame.time.Clock()
+        self._title_font = pygame.font.SysFont("arial,dejavusans", 56)
+        self._score_font = pygame.font.SysFont("arial,dejavusans", 32)
         self.level = Level()
         self.stats = GameStats()
         platforms = self.level.platforms
@@ -88,6 +90,11 @@ class Game:
     def draw(self) -> None:
         """Рисует текущий кадр."""
         self.screen.fill((20, 20, 30))
+        if self.won or self.stats.lives == 0:
+            self._draw_result()
+            pygame.display.flip()
+            return
+
         self.level.draw(self.screen)
         self._boss.draw(self.screen)
         self.cat.draw(self.screen)
@@ -95,6 +102,17 @@ class Game:
             hat.draw(self.screen)
         self.player.draw(self.screen)
         pygame.display.flip()
+
+    def _draw_result(self) -> None:
+        """Рисует итог игры и набранные очки."""
+        title = "Победа!" if self.won else "Поражение"
+        color = (100, 255, 225) if self.won else (255, 135, 110)
+        heading = self._title_font.render(title, True, color)
+        score = self._score_font.render(
+            f"Очки: {self.stats.score}", True, (235, 235, 245),
+        )
+        self.screen.blit(heading, heading.get_rect(center=(WIDTH // 2, 255)))
+        self.screen.blit(score, score.get_rect(center=(WIDTH // 2, 325)))
 
     def run(self) -> None:
         """Запускает игровой цикл до закрытия окна."""

@@ -49,3 +49,17 @@ class TestVictory(unittest.TestCase):
         game.update()
         self.assertEqual(game.stats.lives, 0)
         self.assertFalse(game.won)
+
+    def test_victory_draws_result(self) -> None:
+        """Проверяет переключение на итоговый экран по флагу победы."""
+        self.game.won = True
+        with patch.object(self.game, "_draw_result") as draw_result:
+            self.game.draw()
+        draw_result.assert_called_once_with()
+
+    def test_defeat_draws_result(self) -> None:
+        """Проверяет переключение на итоговый экран при нуле жизней."""
+        self.game.stats._lives = 0
+        with patch.object(self.game, "_draw_result") as draw_result:
+            self.game.draw()
+        draw_result.assert_called_once_with()
