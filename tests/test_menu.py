@@ -122,3 +122,55 @@ class TestMenu(unittest.TestCase):
         pygame.event.post(pygame.event.Event(pygame.TEXTINPUT, text="W" * 20))
         self.game.handle_events()
         self.assertEqual(self.game.player_name, "W" * 16)
+
+    def test_difficulty_arrows(self) -> None:
+        """Стрелки переключают сложность по кругу в обе стороны."""
+        for key, expected in [(pygame.K_RIGHT, "hard"), (pygame.K_RIGHT, "easy"),
+                              (pygame.K_LEFT, "hard")]:
+            pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=key))
+            self.game.handle_events()
+            self.assertEqual(self.game.difficulty, expected)
+
+    def test_menu_highlight(self) -> None:
+        """Подсветка переходит с одной кнопки на другую."""
+        game = self.game
+        point = (game._start.left + 12, game._start.centery)
+        with patch("pygame.mouse.get_pos", return_value=game._start.center):
+            game.draw()
+            highlighted = game.screen.get_at(point)
+        with patch("pygame.mouse.get_pos", return_value=game._exit.center):
+            game.draw()
+        self.assertNotEqual(game.screen.get_at(point), highlighted)
+        self.assertEqual(game.screen.get_at((point[0], game._exit.centery)), highlighted)
+
+    def test_long_name_fits_field(self) -> None:
+        """Даже широкие буквы не выходят за границы поля."""
+        game = self.game
+        game._name = "W" * 16
+        box = game._name_box
+        for font in (game._score_font, pygame.font.Font(None, 52)):
+            game._score_font = font
+            game.draw()
+            row = game.screen.subsurface((0, box.top + 6, game.screen.get_width(),
+                                          box.height - 12)).copy()
+            row.set_colorkey((20, 20, 30))
+            bounds = row.get_bounding_rect()
+            self.assertEqual((bounds.left, bounds.right), (box.left, box.right))
+            self.assertTrue(row.subsurface((box.left + 4, 0, box.width - 8,
+                                            row.get_height())).get_bounding_rect())
+
+    def test_close_window(self) -> None:
+        """После первого кадра закрытие окна завершает цикл и Pygame."""
+        quit_event = pygame.event.Event(pygame.QUIT)
+        with patch("pygame.event.get", side_effect=[[], [quit_event]]):
+            self.game.run()
+        self.assertFalse(self.game.running)
+        self.assertFalse(pygame.get_init())
+
+    def test_jump_after_start(self) -> None:
+        """Пробел после запуска начинает прыжок."""
+        for key in (pygame.K_RETURN, pygame.K_SPACE):
+            pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=key))
+        self.game.handle_events()
+        self.assertFalse(self.game.player.on_ground)
+        self.assertLess(self.game.player.velocity_y, 0)

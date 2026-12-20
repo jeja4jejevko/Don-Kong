@@ -71,3 +71,15 @@ class TestResults(unittest.TestCase):
             results.finish(100, 2, True)
         warning.assert_called_once()
         self.assertEqual(self.path.read_text(encoding="utf-8"), "[")
+
+    def test_wrong_json_structure(self) -> None:
+        """Словарь вместо списка нельзя затирать новой записью."""
+        self.path.parent.mkdir()
+        original = '{"player": "Анна"}'
+        self.path.write_text(original, encoding="utf-8")
+        results = Results()
+        results.start("Анна", "easy")
+        with patch("builtins.print") as warning:
+            results.finish(100, 2, True)
+        warning.assert_called_once()
+        self.assertEqual(self.path.read_text(encoding="utf-8"), original)

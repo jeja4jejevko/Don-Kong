@@ -65,3 +65,10 @@ class TestVictory(unittest.TestCase):
         with patch.object(self.game, "_draw_result") as draw_result:
             self.game.draw()
         draw_result.assert_called_once_with()
+
+    def test_cat_drawing(self) -> None:
+        """Рисунок кота совпадает с границами цели."""
+        cat = self.game.cat
+        screen = pygame.Surface(self.game.screen.get_size(), pygame.SRCALPHA)
+        cat.draw(screen)
+        self.assertEqual(screen.get_bounding_rect(), cat.rect)

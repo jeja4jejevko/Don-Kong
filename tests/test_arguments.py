@@ -1,5 +1,6 @@
 """Проверки параметров запуска."""
 
+import runpy
 import unittest
 from unittest.mock import patch
 
@@ -21,3 +22,11 @@ class TestArguments(unittest.TestCase):
                 with self.assertRaises(SystemExit) as error:
                     parse_args(option)
                 self.assertEqual(error.exception.code, 2)
+
+    def test_launch(self) -> None:
+        """Точка входа передаёт настройки игре и запускает цикл."""
+        argv = ["main.py", "--player", "Анна", "--difficulty", "hard"]
+        with patch("sys.argv", argv), patch("game.game.Game") as game:
+            runpy.run_module("main", run_name="__main__")
+        game.assert_called_once_with(player="Анна", difficulty="hard")
+        game.return_value.run.assert_called_once_with()
