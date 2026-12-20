@@ -1,0 +1,46 @@
+"""Окно и игровой цикл Don Kong."""
+
+import pygame
+
+from game.level import Level
+
+WIDTH = 800
+HEIGHT = 600
+FPS = 60
+
+
+class Game:
+    """Управляет окном, событиями и отрисовкой уровня."""
+
+    def __init__(self) -> None:
+        """Создаёт окно, таймер и уровень."""
+        pygame.init()
+        self.screen = pygame.display.set_mode((WIDTH, HEIGHT))
+        pygame.display.set_caption("Don Kong")
+        self.clock = pygame.time.Clock()
+        self.level = Level()
+        self.running = True
+
+    def handle_events(self) -> None:
+        """Обрабатывает события окна."""
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                self.running = False
+
+    def draw(self) -> None:
+        """Рисует текущий кадр."""
+        self.screen.fill((20, 20, 30))
+        self.level.draw(self.screen)
+        pygame.display.flip()
+
+    def run(self) -> None:
+        """Запускает игровой цикл до закрытия окна."""
+        try:
+            while self.running:
+                self.handle_events()
+                if not self.running:
+                    break
+                self.draw()
+                self.clock.tick(FPS)
+        finally:
+            pygame.quit()
