@@ -32,17 +32,24 @@ class Game:
         self.clock = pygame.time.Clock()
         self._title_font = pygame.font.SysFont("arial,dejavusans", 56)
         self._score_font = pygame.font.SysFont("arial,dejavusans", 32)
+        self._name = ""
+        self._name_box = pygame.Rect(WIDTH // 2 - 246, 145, 492, 54)
         self.difficulty = "normal"
         self._options = {
-            name: pygame.Rect(WIDTH // 2 - 246 + i * 168, 201, 156, 48)
+            name: pygame.Rect(WIDTH // 2 - 246 + i * 168, 271, 156, 48)
             for i, name in enumerate(DIFFICULTIES)
         }
         self.level = Level()
         self.running = True
         self.in_menu = True
-        self._start = pygame.Rect(WIDTH // 2 - 140, 276, 280, 60)
+        self._start = pygame.Rect(WIDTH // 2 - 140, 346, 280, 60)
         self._exit = self._start.move(0, 76)
         self._reset_round()
+
+    @property
+    def player_name(self) -> str:
+        """Возвращает имя игрока или стандартное имя для пустого поля."""
+        return self._name.strip() or "Игрок"
 
     def _reset_round(self) -> None:
         """Возвращает персонажей, шляпы и счёт в начальное состояние."""
@@ -64,6 +71,9 @@ class Game:
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 self.running = False
+            elif self.in_menu and event.type == pygame.TEXTINPUT:
+                text = "".join(c for c in event.text if c.isprintable())
+                self._name = (self._name + text).lstrip()[:16]
             elif self.in_menu or self.won or self.stats.lives == 0:
                 pos = None
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
@@ -73,7 +83,9 @@ class Game:
                     for name, rect in self._options.items():
                         if rect.collidepoint(pos):
                             self.difficulty = name
-                if self.in_menu and key in (pygame.K_LEFT, pygame.K_RIGHT):
+                if self.in_menu and key == pygame.K_BACKSPACE:
+                    self._name = self._name[:-1]
+                elif self.in_menu and key in (pygame.K_LEFT, pygame.K_RIGHT):
                     names = list(DIFFICULTIES)
                     step = 1 if key == pygame.K_RIGHT else -1
                     index = (names.index(self.difficulty) + step) % len(names)
@@ -159,8 +171,16 @@ class Game:
         mint = (100, 255, 225)
         title = self._title_font.render("DON KONG", True, mint)
         self.screen.blit(title, title.get_rect(center=(WIDTH // 2, 100)))
+        pygame.draw.rect(self.screen, mint, self._name_box, 2, border_radius=8)
+        name = self._name or "Имя игрока (необязательно)"
+        color = (235, 235, 245) if self._name else (166, 174, 193)
+        text = self._score_font.render(name, True, color)
+        width = self._name_box.width - 24
+        if text.get_width() > width:
+            text = pygame.transform.smoothscale(text, (width, text.get_height()))
+        self.screen.blit(text, text.get_rect(center=self._name_box.center))
         label = self._score_font.render("Сложность", True, (235, 235, 245))
-        self.screen.blit(label, label.get_rect(center=(WIDTH // 2, 166)))
+        self.screen.blit(label, label.get_rect(center=(WIDTH // 2, 236)))
         for name, rect in self._options.items():
             color = mint if name == self.difficulty else (235, 235, 245)
             pygame.draw.rect(self.screen, color, rect, border_radius=8)

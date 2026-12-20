@@ -98,3 +98,26 @@ class TestMenu(unittest.TestCase):
                 x = new_hat.rect.x
                 game._update_hats(platforms)
                 self.assertEqual(new_hat.rect.x, x + speed)
+
+    def test_player_name(self) -> None:
+        """Имя редактируется в меню и сохраняется при перезапуске."""
+        game = self.game
+        pygame.event.post(pygame.event.Event(pygame.TEXTINPUT, text=" Артём FoxX"))
+        pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_BACKSPACE))
+        pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN))
+        pygame.event.post(pygame.event.Event(pygame.TEXTINPUT, text="wasd"))
+        game.handle_events()
+        self.assertEqual(game.player_name, "Артём Fox")
+        game.won = True
+        pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN))
+        game.handle_events()
+        self.assertEqual(game.player_name, "Артём Fox")
+
+    def test_empty_and_long_name(self) -> None:
+        """Пустое имя заменяется стандартным, длинное ограничено."""
+        pygame.event.post(pygame.event.Event(pygame.TEXTINPUT, text="   "))
+        self.game.handle_events()
+        self.assertEqual(self.game.player_name, "Игрок")
+        pygame.event.post(pygame.event.Event(pygame.TEXTINPUT, text="W" * 20))
+        self.game.handle_events()
+        self.assertEqual(self.game.player_name, "W" * 16)
