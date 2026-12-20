@@ -101,6 +101,11 @@ class Game:
         for hat in self._hats:
             hat.draw(self.screen)
         self.player.draw(self.screen)
+        counters = self._score_font.render(
+            f"Жизни: {self.stats.lives}    Очки: {self.stats.score}",
+            True, (235, 235, 245),
+        )
+        self.screen.blit(counters, counters.get_rect(midtop=(WIDTH // 2, 12)))
         pygame.display.flip()
 
     def _draw_result(self) -> None:
