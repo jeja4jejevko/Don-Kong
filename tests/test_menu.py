@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import pygame
 
-from game.game import Game
+from game.game import FPS, Game
 
 
 class TestMenu(unittest.TestCase):
@@ -72,3 +72,29 @@ class TestMenu(unittest.TestCase):
         game.handle_events()
         self.assertFalse(game.in_menu)
         self.assertEqual(game.stats.lives, 3)
+
+    def test_difficulty(self) -> None:
+        """Выбор влияет на начальные и новые шляпы даже после перезапуска."""
+        game = self.game
+        self.assertEqual(game.difficulty, "normal")
+        for name, speed, seconds in (("easy", 1, 7), ("normal", 2, 3), ("hard", 3, 2)):
+            with self.subTest(name=name):
+                pygame.event.post(pygame.event.Event(
+                    pygame.MOUSEBUTTONDOWN, button=1, pos=game._options[name].center
+                ))
+                game.handle_events()
+                game._reset_round()
+                self.assertEqual(game.difficulty, name)
+                platforms = game.level.platforms
+                start = game._hats[0].rect.x
+                game._update_hats(platforms)
+                self.assertEqual(game._hats[0].rect.x, start + speed)
+                for _ in range(seconds * FPS - 2):
+                    game._update_hats(platforms)
+                self.assertEqual(len(game._hats), 3)
+                game._update_hats(platforms)
+                self.assertEqual(len(game._hats), 4)
+                new_hat = game._hats[-1]
+                x = new_hat.rect.x
+                game._update_hats(platforms)
+                self.assertEqual(new_hat.rect.x, x + speed)

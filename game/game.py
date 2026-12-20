@@ -13,6 +13,13 @@ WIDTH = 800
 HEIGHT = 600
 FPS = 60
 
+# Название, скорость шляп в пикселях за кадр и интервал в секундах.
+DIFFICULTIES = {
+    "easy": ("Лёгкая", 1, 7),
+    "normal": ("Средняя", Hat.SPEED, 3),
+    "hard": ("Сложная", 3, 2),
+}
+
 
 class Game:
     """Управляет окном, событиями и отрисовкой уровня."""
@@ -25,6 +32,11 @@ class Game:
         self.clock = pygame.time.Clock()
         self._title_font = pygame.font.SysFont("arial,dejavusans", 56)
         self._score_font = pygame.font.SysFont("arial,dejavusans", 32)
+        self.difficulty = "normal"
+        self._options = {
+            name: pygame.Rect(WIDTH // 2 - 246 + i * 168, 201, 156, 48)
+            for i, name in enumerate(DIFFICULTIES)
+        }
         self.level = Level()
         self.running = True
         self.in_menu = True
@@ -57,7 +69,16 @@ class Game:
                 if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                     pos = event.pos
                 key = event.key if event.type == pygame.KEYDOWN else None
-                if key == pygame.K_RETURN or (pos and self._start.collidepoint(pos)):
+                if self.in_menu and pos:
+                    for name, rect in self._options.items():
+                        if rect.collidepoint(pos):
+                            self.difficulty = name
+                if self.in_menu and key in (pygame.K_LEFT, pygame.K_RIGHT):
+                    names = list(DIFFICULTIES)
+                    step = 1 if key == pygame.K_RIGHT else -1
+                    index = (names.index(self.difficulty) + step) % len(names)
+                    self.difficulty = names[index]
+                elif key == pygame.K_RETURN or (pos and self._start.collidepoint(pos)):
                     if self.won or self.stats.lives == 0:
                         self._reset_round()
                     self.in_menu = False
@@ -95,14 +116,15 @@ class Game:
 
     def _update_hats(self, platforms: tuple[pygame.Rect, ...]) -> None:
         """Перемещает шляпы, убирает дошедшие до выхода и выпускает новые."""
+        _, speed, interval = DIFFICULTIES[self.difficulty]
         active = []
         for hat in self._hats:
-            hat.update(WIDTH, platforms)
+            hat.update(WIDTH, platforms, speed)
             rect = hat.rect
             if rect.bottom != platforms[0].top or rect.right < WIDTH:
                 active.append(hat)
         self._spawn_frames += 1
-        if self._spawn_frames == 3 * FPS:
+        if self._spawn_frames >= interval * FPS:
             active.append(Hat(146, platforms[-1].top))
             self._spawn_frames = 0
         self._hats = tuple(active)
@@ -136,7 +158,14 @@ class Game:
         """Рисует название и кнопки главного меню."""
         mint = (100, 255, 225)
         title = self._title_font.render("DON KONG", True, mint)
-        self.screen.blit(title, title.get_rect(center=(WIDTH // 2, 185)))
+        self.screen.blit(title, title.get_rect(center=(WIDTH // 2, 100)))
+        label = self._score_font.render("Сложность", True, (235, 235, 245))
+        self.screen.blit(label, label.get_rect(center=(WIDTH // 2, 166)))
+        for name, rect in self._options.items():
+            color = mint if name == self.difficulty else (235, 235, 245)
+            pygame.draw.rect(self.screen, color, rect, border_radius=8)
+            text = self._score_font.render(DIFFICULTIES[name][0], True, (20, 20, 30))
+            self.screen.blit(text, text.get_rect(center=rect.center))
         self._draw_buttons("Начать игру", "Выход")
 
     def _draw_buttons(self, first: str, second: str) -> None:

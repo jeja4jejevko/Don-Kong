@@ -27,14 +27,16 @@ class Hat:
 
     def update(
         self, width: int, platforms: tuple[pygame.Rect, ...] = (),
+        speed: int = SPEED,
     ) -> None:
         """Сдвигает шляпу, разворачивает у стены и проверяет опору.
 
         Args:
             width: Ширина игрового окна в пикселях.
             platforms: Платформы уровня, расположенные снизу вверх.
+            speed: Горизонтальная скорость в пикселях за кадр.
         """
-        self._rect.x += self.SPEED * self._direction
+        self._rect.x += speed * self._direction
         if self._rect.right >= width:
             self._rect.right = width
             self._direction = -1
